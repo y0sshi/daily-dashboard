@@ -1,0 +1,34 @@
+<div class="td">
+  <div class="wd-head">
+    <span class="commute-label">{{ label }} <span class="updated">{{ fetched_label }}</span></span>
+    <button type="button" class="wd-close" aria-label="閉じる"
+            hx-on:click="document.getElementById('transit-detail').innerHTML = ''">✕</button>
+  </div>
+  {% if !error.is_empty() %}<p class="error">取得できませんでした: {{ error }}</p>{% endif %}
+  {% if routes.is_empty() %}
+  <p class="sub">これから出発する経路が見つかりませんでした。</p>
+  {% endif %}
+  {% for r in routes %}
+  <div class="td-route">
+    <div class="td-summary">
+      <span class="td-time">{{ r.departure }} → {{ r.arrival }}</span>
+      <span class="sub">{{ r.total_time }}・乗換{{ r.transfers }}回{% if !r.fare.is_empty() %}・{{ r.fare }}円{% endif %}</span>
+    </div>
+    <ol class="td-legs">
+      {% for l in r.legs %}
+      <li class="td-leg {{ l.alert_class }}">
+        <div><span class="t">{{ l.departure }}</span> {{ l.from }}{% if !l.platform.is_empty() %}（{{ l.platform }}）{% endif %}</div>
+        <div class="line">{{ l.line }}{% if !l.destination.is_empty() %}・{{ l.destination }}{% endif %}</div>
+        {% if !l.alert_title.is_empty() %}<div class="td-alert">⚠ {{ l.alert_title }}</div>{% endif %}
+        <div><span class="t">{{ l.arrival }}</span> {{ l.to }}</div>
+      </li>
+      {% endfor %}
+    </ol>
+  </div>
+  {% endfor %}
+  <p class="td-foot">
+    時刻表どおりの案内です（遅延は反映されません）。
+    {% if !web_url.is_empty() %}<a href="{{ web_url }}" target="_blank" rel="noopener">Yahoo!乗換案内で開く</a>{% endif %}
+    {% if !notice.is_empty() %}<br>{{ notice }}{% endif %}
+  </p>
+</div>

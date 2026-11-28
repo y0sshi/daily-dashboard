@@ -1,0 +1,7 @@
+target/
+.git/
+.claude/
+config/
+config.toml
+desktop/
+tools/

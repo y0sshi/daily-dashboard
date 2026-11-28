@@ -1,0 +1,9 @@
+/target
+# 実際の設定（自宅の位置情報などを含む）はコミットしない
+/config.toml
+/config/config.toml
+
+# デスクトップアプリ（Tauri）
+/desktop/node_modules
+/desktop/src-tauri/target
+/desktop/src-tauri/gen

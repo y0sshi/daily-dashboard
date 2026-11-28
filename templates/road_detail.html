@@ -1,0 +1,29 @@
+<div class="rd">
+  <div class="wd-head">
+    <span class="commute-label">{{ name }} <span class="updated">{{ updated }}</span></span>
+    <button type="button" class="wd-close" aria-label="閉じる"
+            hx-on:click="document.getElementById('road-detail').innerHTML = ''">✕</button>
+  </div>
+  {% if !error.is_empty() %}<p class="error">更新に失敗しました: {{ error }}</p>{% endif %}
+  {% for lane in lanes %}
+  <div class="rd-lane">
+    <h3>{{ lane.name }}</h3>
+    {% if lane.items.is_empty() %}
+    <p class="sub">事故・規制情報はありません</p>
+    {% else %}
+    <ul class="rd-items">
+      {% for i in lane.items %}
+      <li class="{{ i.class }}">
+        <div>{{ i.section }}</div>
+        <div><span class="content">{{ i.content }}</span>{% if !i.cause.is_empty() %} <span class="sub">（{{ i.cause }}）</span>{% endif %}</div>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  </div>
+  {% endfor %}
+  <p class="td-foot">
+    情報：JARTIC（Yahoo!道路交通情報より）。渋滞の距離は含まれません。
+    {% if !source_url.is_empty() %}<a href="{{ source_url }}" target="_blank" rel="noopener">Yahoo!道路交通情報で開く</a>{% endif %}
+  </p>
+</div>

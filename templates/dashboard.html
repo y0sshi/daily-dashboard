@@ -1,0 +1,150 @@
+<header class="top">
+  <div>
+    <h1>{{ d.date_label }}</h1>
+    <p class="sub">{{ d.household_name }} ・ {{ d.location_label }}</p>
+  </div>
+  <p class="updated">{{ d.updated_label }}</p>
+</header>
+
+{% if !d.members.is_empty() %}
+<nav class="members">
+  {% if d.member_name.is_empty() %}<span class="sub">あなたは？</span>{% endif %}
+  {% for m in d.members %}
+  <a href="/member/{{ m.id }}" class="chip{% if m.selected %} selected{% endif %}">{{ m.name }}</a>
+  {% endfor %}
+</nav>
+{% endif %}
+
+{% if !d.error.is_empty() %}
+<p class="error">{{ d.error }}</p>
+{% endif %}
+
+{% if d.has_weather %}
+<section class="card weather-card tappable" role="button" tabindex="0" title="タップで1時間ごとの詳細"
+         hx-get="/partials/weather/{{ d.target_date }}" hx-target="#weather-detail" hx-trigger="click, keyup[key=='Enter']">
+  <div class="weather">
+  <div class="now">
+    <span class="big-emoji">{{ d.current_emoji }}</span>
+    <div>
+      <p class="now-temp">{{ d.current_temp }}</p>
+      <p class="sub">いま {{ d.current_label }} ・ 体感 {{ d.current_apparent }}</p>
+    </div>
+  </div>
+  <div class="day">
+    <p class="label">{{ d.target_label }}</p>
+    <p>{{ d.day_emoji }} {{ d.day_label }}</p>
+    <p><span class="max">{{ d.day_max }}</span> / <span class="min">{{ d.day_min }}</span></p>
+    <p class="sub">降水確率 {{ d.day_prob }}</p>
+  </div>
+  </div>
+  <div class="advice-row umbrella {{ d.umbrella_class }}">
+    <span class="advice-icon">☂️</span>
+    <div>
+      <p class="advice-head">{{ d.umbrella_text }}</p>
+      <p class="sub">{{ d.umbrella_detail }}</p>
+    </div>
+  </div>
+  <div class="advice-row">
+    <span class="advice-icon">👕</span>
+    <div>
+      <p class="advice-head">{{ d.clothing_summary }}</p>
+      {% for n in d.clothing_notes %}<p class="note">・{{ n }}</p>{% endfor %}
+    </div>
+  </div>
+  <ol class="hours">
+    {% for h in d.hours %}
+    <li{% if h.wet %} class="wet"{% endif %}>
+      <span>{{ h.time }}</span><span>{{ h.emoji }}</span><span>{{ h.temp }}</span><span class="sub">{{ h.prob }}</span>
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="more more-bottom">{{ d.target_label }}の1時間ごとの詳細 ›</p>
+</section>
+<section id="weather-detail" class="detail-slot"></section>
+{% else %}
+<section class="card"><p>天気を取得中です…</p></section>
+{% endif %}
+
+{% if !d.trains.is_empty() || !d.commutes.is_empty() %}
+<section class="card">
+  <h2>🚃 公共交通{% if !d.member_name.is_empty() %}（{{ d.member_name }}）{% endif %} <span class="updated">{{ d.trains_updated }}</span></h2>
+  {% for c in d.commutes %}
+  <div class="commute tappable" role="button" tabindex="0" title="タップで乗換案内"
+       hx-get="/partials/transit/{{ c.id }}" hx-target="#transit-detail" hx-trigger="click, keyup[key=='Enter']">
+    <div class="commute-head">
+      <span class="commute-label">{{ c.label }}</span>
+      <span class="more">乗換 ›</span>
+    </div>
+    {% if c.departures.is_empty() %}
+    <p class="sub">{{ c.note }}</p>
+    {% else %}
+    <p class="deps">{% for dep in c.departures %}<span class="dep{% if loop.first %} first{% endif %}">{{ dep }}</span>{% endfor %}</p>
+    {% endif %}
+    {% for a in c.alerts %}<p class="commute-alert {{ a.class }}">⚠ {{ a.line }}：{{ a.title }}</p>{% endfor %}
+  </div>
+  {% endfor %}
+  <div id="transit-detail" class="detail-slot inner"></div>
+  <ul class="trains">
+    {% for t in d.trains %}
+    <li class="train {{ t.class }}">
+      <div class="train-head">
+        <span class="train-name">{{ t.name }}</span>
+        {% if t.source_url.is_empty() %}<span class="badge">{{ t.title }}</span>{% else %}<a class="badge" href="{{ t.source_url }}" title="{{ t.source_label }}で詳細を見る" target="_blank" rel="noopener">{{ t.title }}</a>{% endif %}
+      </div>
+      {% if !t.detail.is_empty() %}<p class="train-detail">{{ t.detail }}</p>{% endif %}
+      {% if !t.error.is_empty() %}<p class="train-error">⚠ {{ t.error }}</p>{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<section class="card">
+  <div class="commute-head">
+    <h2>🚗 道路</h2>
+    <button type="button" class="chip map-btn" hx-get="/partials/traffic-map" hx-target="#road-detail">🗺️ 渋滞マップ</button>
+  </div>
+  {% for dr in d.drives %}
+  <div class="drive">
+    <div class="commute-head">
+      <span class="commute-label">{{ dr.label }}</span>
+      {% if !dr.maps_url.is_empty() %}<a class="more" href="{{ dr.maps_url }}" target="_blank" rel="noopener">地図 ›</a>{% endif %}
+    </div>
+    {% if dr.duration.is_empty() %}
+    <p class="sub">{{ dr.note }}</p>
+    {% else %}
+    <p><span class="drive-time">{{ dr.duration }}</span> <span class="badge-inline {{ dr.class }}">{{ dr.delay }}</span></p>
+    <p class="sub">{{ dr.detail }}</p>
+    {% if !dr.note.is_empty() %}<p class="train-error">⚠ {{ dr.note }}</p>{% endif %}
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% if d.drives_need_key %}<p class="sub">車の所要時間を出すには環境変数 GOOGLE_MAPS_API_KEY を設定してください。</p>{% endif %}
+  <ul class="trains">
+    {% for r in d.roads %}
+    <li class="train road tappable {{ r.class }}" role="button" tabindex="0" title="タップで事故・規制の一覧"
+        hx-get="/partials/road/{{ r.id }}" hx-target="#road-detail" hx-trigger="click, keyup[key=='Enter']">
+      <div class="train-head">
+        <span class="train-name">{{ r.name }}</span>
+        <span class="badge">{% if r.summary.is_empty() %}{{ r.note }}{% else %}{{ r.summary }}{% endif %}</span>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+  <div id="road-detail" class="detail-slot inner"></div>
+</section>
+
+<section class="card">
+  <h2>🗑️ ゴミ出し</h2>
+  <dl class="garbage">
+    <dt>今日 {{ d.garbage_today_label }}</dt>
+    <dd>{% if d.garbage_today.is_empty() %}<span class="sub">なし</span>{% else %}{% for g in d.garbage_today %}<span class="tag">{{ g }}</span>{% endfor %}{% endif %}</dd>
+    <dt>明日 {{ d.garbage_tomorrow_label }}</dt>
+    <dd>{% if d.garbage_tomorrow.is_empty() %}<span class="sub">なし</span>{% else %}{% for g in d.garbage_tomorrow %}<span class="tag">{{ g }}</span>{% endfor %}{% endif %}</dd>
+  </dl>
+</section>
+
+{% if d.loading %}
+<!-- 起動直後で取得中の情報があるあいだは、3 秒おきに読み直す -->
+<div hidden hx-get="/partials/dashboard" hx-target="#dashboard" hx-swap="innerHTML" hx-trigger="load delay:3s"></div>
+{% endif %}

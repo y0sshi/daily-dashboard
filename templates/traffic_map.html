@@ -1,0 +1,45 @@
+<div class="tm">
+  <div class="wd-head">
+    <span class="commute-label">🗺️ 渋滞マップ</span>
+    <button type="button" class="wd-close" aria-label="閉じる"
+            hx-on:click="document.getElementById('road-detail').innerHTML = ''">✕</button>
+  </div>
+  {% if has_key %}
+  <div id="traffic-map" class="traffic-map" role="img" aria-label="周辺道路の渋滞状況の地図"></div>
+  <p class="legend"><span class="lg tm-ok"></span>順調 <span class="lg tm-slow"></span>混雑 <span class="lg tm-jam"></span>渋滞</p>
+  <script>
+    (function () {
+      var el = document.getElementById("traffic-map");
+      async function init() {
+        var lib = await google.maps.importLibrary("maps");
+        var map = new lib.Map(el, {
+          center: { lat: {{ lat }}, lng: {{ lng }} },
+          zoom: {{ zoom }},
+          mapTypeControl: false,
+          streetViewControl: false,
+          fullscreenControl: true,
+          gestureHandling: "greedy"
+        });
+        new lib.TrafficLayer().setMap(map);
+      }
+      // 2 回目以降はスクリプトを読み込み直さない
+      if (window.google && google.maps && google.maps.importLibrary) {
+        init();
+        return;
+      }
+      window.__dashInitTrafficMap = init;
+      var s = document.createElement("script");
+      s.src = "https://maps.googleapis.com/maps/api/js?key={{ key }}&loading=async&language=ja&region=JP&callback=__dashInitTrafficMap";
+      s.async = true;
+      s.onerror = function () { el.textContent = "地図を読み込めませんでした。"; };
+      document.head.appendChild(s);
+    })();
+  </script>
+  {% else %}
+  <p class="sub">ダッシュボード内に地図を出すには、環境変数 GOOGLE_MAPS_BROWSER_KEY（Maps JavaScript API 用のキー）を設定してください。</p>
+  {% endif %}
+  <p class="td-foot">
+    渋滞の色分けは Google マップの交通状況です。
+    <a href="{{ maps_url }}" target="_blank" rel="noopener">Google マップで開く</a>
+  </p>
+</div>

@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "settings",
+  "description": "設定ウィンドウ（アプリ同梱の画面）だけに基本の権限を与える。ダッシュボードのウィンドウ（外部ページ）には何も与えない",
+  "windows": ["settings"],
+  "permissions": ["core:default"]
+}

@@ -1,0 +1,27 @@
+<div class="wd">
+  <div class="wd-head">
+    <div class="wd-tabs">
+      {% for t in tabs %}
+      <button type="button" class="chip{% if t.selected %} selected{% endif %}"
+              hx-get="/partials/weather/{{ t.date }}" hx-target="#weather-detail">{{ t.label }}</button>
+      {% endfor %}
+    </div>
+    <button type="button" class="wd-close" aria-label="閉じる"
+            hx-on:click="document.getElementById('weather-detail').innerHTML = ''">✕</button>
+  </div>
+  <p class="sub">{{ date_label }}　{{ summary }}</p>
+  <div class="chart-wrap">{{ chart_svg|safe }}</div>
+  <p class="legend"><span class="lg temp"></span>気温 <span class="lg humidity"></span>湿度 <span class="lg prob"></span>降水確率</p>
+  <div class="wd-table-wrap">
+    <table class="wd-table">
+      <thead><tr><th>時刻</th><th>天気</th><th>気温</th><th>湿度</th><th>降水確率</th><th>降水量</th><th>風速</th></tr></thead>
+      <tbody>
+        {% for r in rows %}
+        <tr{% if r.wet %} class="wet"{% endif %}>
+          <td>{{ r.time }}</td><td title="{{ r.label }}">{{ r.emoji }}</td><td>{{ r.temp }}</td><td>{{ r.humidity }}</td><td>{{ r.prob }}</td><td>{{ r.precip }}</td><td>{{ r.wind }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>

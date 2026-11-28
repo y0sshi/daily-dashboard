@@ -1,0 +1,19 @@
+services:
+  dashboard:
+    build: .
+    image: daily-dashboard:latest
+    container_name: daily-dashboard
+    restart: unless-stopped
+    ports:
+      # DSM が使う 5000/5001 と被らないポート
+      - "8080:8080"
+    volumes:
+      # ./config/config.toml に config.example.toml をコピーして編集
+      - ./config:/config:ro
+    environment:
+      - TZ=Asia/Tokyo
+      - RUST_LOG=info
+      # 車の所要時間を出す場合（キーはリポジトリにコミットしないこと）
+      # - GOOGLE_MAPS_API_KEY=...
+      # 渋滞マップを出す場合（ブラウザ用キー。HTTP リファラー制限をかけたもの）
+      # - GOOGLE_MAPS_BROWSER_KEY=...

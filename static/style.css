@@ -1,0 +1,172 @@
+:root {
+  --bg: #f4f6fa; --card: #fff; --fg: #1b1f24; --sub: #5b6470; --line: #e3e7ee;
+  --ok: #1a7f37; --warn: #9a6700; --need: #cf222e; --accent: #1f6feb;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #0d1117; --card: #161b22; --fg: #e6edf3; --sub: #8d96a0; --line: #30363d;
+          --ok: #3fb950; --warn: #d29922; --need: #f85149; --accent: #58a6ff; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Noto Sans JP", sans-serif; line-height: 1.5; }
+main { max-width: 560px; margin: 0 auto;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom)); }
+p, h1, h2, ol, dl, dd { margin: 0; }
+h1 { font-size: 1.5rem; }
+h2 { font-size: .95rem; color: var(--sub); font-weight: 600; margin-bottom: 4px; }
+.sub { color: var(--sub); font-size: .85rem; }
+.top { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 12px; }
+.updated { color: var(--sub); font-size: .75rem; }
+.error { background: color-mix(in srgb, var(--need) 12%, var(--card)); color: var(--need);
+  border-radius: 10px; padding: 8px 12px; margin-bottom: 12px; font-size: .85rem; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; margin-bottom: 12px; }
+.weather { display: flex; justify-content: space-between; gap: 12px; }
+.now { display: flex; align-items: center; gap: 10px; }
+.big-emoji { font-size: 2.6rem; }
+.now-temp { font-size: 2rem; font-weight: 700; }
+.day { text-align: right; }
+.day .label { font-weight: 700; }
+.max { color: var(--need); font-weight: 700; }
+.min { color: var(--accent); font-weight: 700; }
+.headline { font-size: 1.15rem; font-weight: 700; }
+.note { font-size: .9rem; margin-top: 2px; }
+.umbrella { border-left: 6px solid var(--line); }
+.umbrella.ok { border-left-color: var(--ok); }
+.umbrella.ok .headline { color: var(--ok); }
+.umbrella.warn { border-left-color: var(--warn); }
+.umbrella.warn .headline { color: var(--warn); }
+.umbrella.need { border-left-color: var(--need); }
+.umbrella.need .headline { color: var(--need); }
+.hours { list-style: none; padding: 0; margin-top: 10px; display: grid;
+  grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; }
+.hours li { display: flex; flex-direction: column; align-items: center; padding: 6px 0;
+  border-radius: 10px; background: var(--bg); font-size: .85rem; }
+.hours li.wet { background: color-mix(in srgb, var(--accent) 15%, var(--bg)); }
+.garbage { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: center; }
+.garbage dt { color: var(--sub); font-size: .85rem; }
+.members { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 12px; }
+.chip { text-decoration: none; color: var(--fg); border: 1px solid var(--line); background: var(--card);
+  border-radius: 999px; padding: 3px 12px; font-size: .85rem; }
+.chip.selected { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.trains { list-style: none; padding: 0; margin: 4px 0 0; }
+.train { padding: 8px 0; border-top: 1px solid var(--line); }
+.train:first-child { border-top: none; }
+.train-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.train-name { font-weight: 600; }
+.badge { flex: none; border-radius: 999px; padding: 2px 10px; font-size: .85rem; font-weight: 700;
+  text-decoration: none; color: var(--sub); background: var(--bg); }
+.train.ok .badge { color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--card)); }
+.train.info .badge { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--card)); }
+.train.warn .badge { color: var(--warn); background: color-mix(in srgb, var(--warn) 15%, var(--card)); }
+.train.need .badge { color: #fff; background: var(--need); }
+.train-detail { font-size: .88rem; margin-top: 4px; }
+.train-error { font-size: .78rem; color: var(--sub); margin-top: 2px; }
+h2 .updated { font-weight: 400; margin-left: 6px; }
+.credits { max-width: 560px; margin: 0 auto; padding: 0 16px 24px; color: var(--sub); font-size: .72rem; }
+.credits a { color: inherit; }
+.tag { display: inline-block; background: color-mix(in srgb, var(--ok) 15%, var(--card)); color: var(--fg);
+  border-radius: 999px; padding: 2px 10px; margin: 2px 4px 2px 0; font-size: .9rem; font-weight: 600; }
+
+/* 天気の詳細 */
+.tappable { cursor: pointer; }
+.tappable:hover { border-color: var(--accent); }
+.more { color: var(--accent); font-size: .8rem; margin-top: 2px; }
+.detail-slot:empty { display: none; }
+.detail-slot { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin-bottom: 12px; }
+.wd-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.wd-tabs { display: flex; gap: 6px; }
+.wd-tabs .chip { cursor: pointer; font: inherit; font-size: .85rem; }
+.wd-close { border: none; background: none; color: var(--sub); font-size: 1.1rem; cursor: pointer; padding: 4px 8px; }
+.chart-wrap { margin-top: 8px; }
+.hourly-chart { width: 100%; height: auto; display: block; }
+.hourly-chart .grid { stroke: var(--line); stroke-width: 1; }
+.hourly-chart .axis { fill: var(--sub); font-size: 12px; }
+.hourly-chart .prob { fill: var(--accent); opacity: .28; }
+.hourly-chart .humidity { fill: none; stroke: var(--ok); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.hourly-chart .temp { fill: none; stroke: var(--need); stroke-width: 2; stroke-linejoin: round; }
+.hourly-chart .temp-dot { fill: var(--need); }
+.hourly-chart .temp-label { fill: var(--fg); font-size: 12px; font-weight: 700; }
+.legend { color: var(--sub); font-size: .78rem; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.lg { display: inline-block; width: 16px; height: 0; margin-left: 8px; vertical-align: middle; }
+.lg.temp { border-top: 3px solid var(--need); }
+.lg.humidity { border-top: 2px dashed var(--ok); }
+.lg.prob { height: 10px; background: var(--accent); opacity: .28; }
+.wd-table-wrap { overflow-x: auto; margin-top: 8px; max-height: 260px; overflow-y: auto; }
+.wd-table { width: 100%; border-collapse: collapse; font-size: .82rem; white-space: nowrap; }
+.wd-table th { position: sticky; top: 0; background: var(--card); color: var(--sub); font-weight: 600; text-align: right; padding: 4px 6px; }
+.wd-table td { text-align: right; padding: 3px 6px; border-top: 1px solid var(--line); }
+.wd-table th:nth-child(-n+2), .wd-table td:nth-child(-n+2) { text-align: left; }
+.wd-table tr.wet td { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+
+/* 公共交通（通勤区間） */
+.commute { padding: 8px 0 10px; border-bottom: 1px solid var(--line); }
+.commute-head { display: flex; justify-content: space-between; align-items: baseline; }
+.commute-label { font-weight: 700; }
+.deps { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+.dep { font-variant-numeric: tabular-nums; font-size: .9rem; background: var(--bg); border-radius: 8px; padding: 2px 8px; }
+.dep.first { font-weight: 700; background: color-mix(in srgb, var(--accent) 15%, var(--card)); }
+.commute-alert { font-size: .85rem; font-weight: 700; margin-top: 4px; }
+.commute-alert.warn { color: var(--warn); }
+.commute-alert.need { color: var(--need); }
+.commute-alert.info { color: var(--accent); }
+.detail-slot.inner { border: none; padding: 0; margin: 8px 0 0; background: transparent; }
+.td-route { border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
+.td-summary { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.td-time { font-size: 1.05rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.td-legs { list-style: none; padding: 0; margin: 6px 0 0; }
+.td-leg { border-left: 3px solid var(--accent); padding: 2px 0 4px 10px; margin-left: 4px; font-size: .88rem; }
+.td-leg + .td-leg { margin-top: 4px; }
+.td-leg .t { font-variant-numeric: tabular-nums; font-weight: 700; }
+.td-leg .line { color: var(--sub); }
+.td-leg.warn { border-left-color: var(--warn); }
+.td-leg.need { border-left-color: var(--need); }
+.td-leg.info { border-left-color: var(--accent); }
+.td-alert { font-weight: 700; }
+.td-leg.warn .td-alert { color: var(--warn); }
+.td-leg.need .td-alert { color: var(--need); }
+.td-foot { margin-top: 8px; font-size: .72rem; color: var(--sub); }
+.td-foot a { color: var(--accent); }
+
+/* 道路 */
+.drive { padding: 6px 0 10px; border-bottom: 1px solid var(--line); margin-bottom: 4px; }
+.drive-time { font-size: 1.3rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.badge-inline { font-size: .82rem; font-weight: 700; border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
+.badge-inline.ok { color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--card)); }
+.badge-inline.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 15%, var(--card)); }
+.badge-inline.need { color: #fff; background: var(--need); }
+.road .badge { white-space: nowrap; }
+.road.tappable:hover .train-name { color: var(--accent); }
+.rd-lane { margin-top: 8px; }
+.rd-lane h3 { font-size: .9rem; margin: 0 0 4px; }
+.rd-items { list-style: none; padding: 0; margin: 0; font-size: .85rem; }
+.rd-items li { padding: 4px 0 4px 8px; border-left: 3px solid var(--line); margin-bottom: 4px; }
+.rd-items li.need { border-left-color: var(--need); }
+.rd-items li.warn { border-left-color: var(--warn); }
+.rd-items .content { font-weight: 700; }
+.rd-items li.need .content { color: var(--need); }
+.rd-items li.warn .content { color: var(--warn); }
+
+/* 天気カード内の雨具・服装 */
+.weather-card .weather { margin-bottom: 4px; }
+.advice-row { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0 8px 10px; margin-top: 6px;
+  border-top: 1px solid var(--line); border-left: 4px solid transparent; }
+.advice-row.umbrella { border-left-width: 4px; }
+.advice-icon { font-size: 1.3rem; line-height: 1.4; }
+.advice-head { font-size: 1.05rem; font-weight: 700; }
+.advice-row.umbrella.ok .advice-head { color: var(--ok); }
+.advice-row.umbrella.warn .advice-head { color: var(--warn); }
+.advice-row.umbrella.need .advice-head { color: var(--need); }
+.more-bottom { text-align: right; margin-top: 6px; }
+
+/* 渋滞マップ */
+.map-btn { cursor: pointer; font: inherit; font-size: .82rem; }
+.traffic-map { width: 100%; height: 360px; border-radius: 10px; overflow: hidden; background: var(--bg); margin-top: 6px; }
+.lg.tm-ok { border-top: 4px solid #63d668; }
+.lg.tm-slow { border-top: 4px solid #ff974d; }
+.lg.tm-jam { border-top: 4px solid #f23c32; }
+
+/* サーバーに接続できないとき */
+.offline-banner { position: sticky; top: 0; z-index: 10; margin: 0; padding: 8px 16px; text-align: center;
+  font-size: .85rem; font-weight: 700; color: #fff; background: var(--need); }
+.offline-banner[hidden] { display: none; }

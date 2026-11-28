@@ -1,0 +1,121 @@
+# daily-dashboard 設定ファイルの例
+# config.toml（Docker運用時は config/config.toml）にコピーして編集してください。
+
+[server]
+# 環境変数 DASHBOARD_BIND があればそちらが優先されます
+bind = "0.0.0.0:8080"
+
+[household]
+name = "我が家"
+
+# 天気を取得する地点（例: 新宿駅付近）
+[household.location]
+label = "新宿"
+latitude = 35.69
+longitude = 139.70
+
+# 雨具・服装を判定する外出時間帯（時, 0-23）。帰宅時間の雨も見逃さないよう広めに。
+[household.outing]
+start_hour = 6
+end_hour = 21
+
+# ゴミ出しルール
+#   weekdays: 曜日（"mon".."sun" / "月".."日"）
+#   weeks   : 省略時は毎週。[2, 4] なら「第2・第4」（その曜日の月内での回数）
+[[household.garbage]]
+name = "可燃ごみ"
+weekdays = ["mon", "thu"]
+
+[[household.garbage]]
+name = "プラスチック"
+weekdays = ["tue"]
+
+[[household.garbage]]
+name = "びん・缶・ペットボトル"
+weekdays = ["wed"]
+weeks = [2, 4]
+
+# 運行情報を表示できる路線
+#   yahoo: Yahoo!路線情報の運行情報ページ https://transit.yahoo.co.jp/diainfo/109/0 の "109/0" 部分
+#          （関東の路線一覧: https://transit.yahoo.co.jp/diainfo/area/4 ）
+#   odpt : 公共交通オープンデータセンターの路線ID。環境変数 ODPT_CONSUMER_KEY が必要
+#   yahoo と odpt はどちらか一方を指定します。
+[[lines]]
+id = "odakyu-odawara"
+name = "小田急小田原線"
+yahoo = "109/0"
+
+[[lines]]
+id = "odakyu-enoshima"
+name = "小田急江ノ島線"
+yahoo = "110/0"
+
+[[lines]]
+id = "odakyu-tama"
+name = "小田急多摩線"
+yahoo = "111/0"
+
+[[lines]]
+id = "yamanote"
+name = "JR山手線"
+yahoo = "21/0"
+
+# ODPT を使う例（要アクセストークン）
+# [[lines]]
+# id = "metro-chiyoda"
+# name = "東京メトロ千代田線"
+# odpt = "odpt.Railway:TokyoMetro.Chiyoda"
+
+# 事故・通行止め・規制情報を表示できる高速道路（Yahoo!道路交通情報）
+#   yahoo: https://roadway.yahoo.co.jp/traffic/road/1031008/list の "road/1031008" 部分
+#          首都高は路線ごと（例: 湾岸線 "urbanexway/1/road/2027230"）。一覧: https://roadway.yahoo.co.jp/road
+[[roads]]
+id = "tomei"
+name = "東名高速"
+yahoo = "road/1031008"
+
+[[roads]]
+id = "chuo"
+name = "中央道"
+yahoo = "road/1033006"
+
+[[roads]]
+id = "kenodo"
+name = "圏央道"
+yahoo = "road/3120010"
+
+# 車の所要時間（Google Routes API）。環境変数 GOOGLE_MAPS_API_KEY を設定したときだけ使います
+# [google]
+# daily_limit = 150      # 1 日の呼び出し上限（無料枠 月 5,000 回を超えないように）
+# refresh_minutes = 15   # 外出時間帯に取り直す間隔（分）
+
+# 家族メンバー。初回アクセス時に「自分は誰か」を選ぶと、その人の路線だけが表示されます。
+#   id は英数字・ハイフン・アンダースコアのみ
+[[members]]
+id = "member1"
+name = "メンバー1"
+lines = ["odakyu-odawara", "yamanote"]
+# 事故・規制情報を表示する高速道路（[[roads]] の id）
+roads = ["tomei", "kenodo"]
+
+# 乗換案内を出す区間（Yahoo!乗換案内で検索できる駅名）。複数指定できます
+[[members.commutes]]
+name = "通勤"
+from = "町田"
+to = "新宿"
+
+# 車の所要時間を出す経路（住所や施設名。GOOGLE_MAPS_API_KEY が必要）
+# [[members.drives]]
+# name = "車で出社"
+# from = "町田駅"
+# to = "新宿駅"
+
+[[members]]
+id = "member2"
+name = "メンバー2"
+lines = ["odakyu-odawara", "odakyu-tama"]
+
+[[members.commutes]]
+name = "通学"
+from = "新百合ヶ丘"
+to = "小田急多摩センター"

@@ -1,0 +1,21 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "dashboard",
+      "runtimeExecutable": "cargo",
+      "runtimeArgs": ["run"],
+      "port": 8080
+    },
+    {
+      "name": "dashboard-with-google-keys",
+      "runtimeExecutable": "pwsh",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "$env:GOOGLE_MAPS_API_KEY=[Environment]::GetEnvironmentVariable('GOOGLE_MAPS_API_KEY','User'); $env:GOOGLE_MAPS_BROWSER_KEY=[Environment]::GetEnvironmentVariable('GOOGLE_MAPS_BROWSER_KEY','User'); cargo run"
+      ],
+      "port": 8080
+    }
+  ]
+}

@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>朝ダッシュボード — 設定</title>
+  <style>
+    :root { --bg: #f4f6fa; --card: #fff; --fg: #1b1f24; --sub: #5b6470; --line: #e3e7ee;
+      --ok: #1a7f37; --warn: #9a6700; --need: #cf222e; --accent: #1f6feb; color-scheme: light dark; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0d1117; --card: #161b22; --fg: #e6edf3; --sub: #8d96a0; --line: #30363d;
+        --ok: #3fb950; --warn: #d29922; --need: #f85149; --accent: #58a6ff; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--fg); line-height: 1.5;
+      font-family: -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", "Yu Gothic UI", sans-serif; font-size: 14px; }
+    main { max-width: 620px; margin: 0 auto; padding: 16px; }
+    h1 { font-size: 1.2rem; margin: 0 0 12px; }
+    section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 12px; }
+    h2 { font-size: .95rem; margin: 0 0 10px; }
+    .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0; }
+    .row label { min-width: 9em; color: var(--sub); }
+    input[type=text], input[type=number] { flex: 1; min-width: 12em; padding: 6px 8px; border: 1px solid var(--line);
+      border-radius: 8px; background: var(--bg); color: var(--fg); font: inherit; }
+    input[type=number] { flex: 0 0 7em; min-width: 0; }
+    button { font: inherit; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg);
+      color: var(--fg); cursor: pointer; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+    button:disabled { opacity: .5; cursor: default; }
+    .status { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--sub); flex: none; }
+    .dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.need { background: var(--need); }
+    .sub { color: var(--sub); font-size: .85rem; }
+    .msg { min-height: 1.4em; font-size: .85rem; }
+    .msg.err { color: var(--need); } .msg.ok { color: var(--ok); }
+    .switch { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+    a { color: var(--accent); cursor: pointer; }
+    code { font-size: .85em; }
+    pre { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px; max-height: 220px;
+      overflow: auto; font-size: .75rem; white-space: pre-wrap; word-break: break-all; margin: 6px 0 0; }
+    .keys li { margin: 2px 0; }
+    .actions { display: flex; justify-content: flex-end; gap: 8px; align-items: center; position: sticky; bottom: 0;
+      background: var(--bg); padding: 8px 0; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>⚙️ 設定</h1>
+
+  <section>
+    <h2>このPCのサーバー</h2>
+    <div class="status"><span id="srv-dot" class="dot"></span><span id="srv-status">確認中…</span></div>
+    <div class="row">
+      <button id="srv-toggle" class="primary">—</button>
+      <button id="srv-restart">再起動</button>
+      <a id="srv-open" hidden>ブラウザで開く</a>
+    </div>
+    <div class="row">
+      <label for="server_config">設定ファイル</label>
+      <input id="server_config" type="text" placeholder="空欄なら既定の場所（下記）">
+      <button id="pick-config">参照…</button>
+      <button id="open-config">開く</button>
+    </div>
+    <p class="sub" id="config-info"></p>
+    <div class="row">
+      <label for="server_bind">待ち受けアドレス</label>
+      <input id="server_bind" type="text" placeholder="0.0.0.0:8080">
+    </div>
+    <p class="sub">0.0.0.0 にすると tailnet の端末から <code>http://このPCの名前:8080</code> でも開けます。</p>
+  </section>
+
+  <section>
+    <h2>tailnet に HTTPS で公開（tailscale serve）</h2>
+    <div class="status"><span id="ts-dot" class="dot"></span><span id="ts-status">確認中…</span></div>
+    <div class="row">
+      <button id="ts-toggle" class="primary" disabled>—</button>
+      <a id="ts-open" hidden>ブラウザで開く</a>
+    </div>
+    <div class="row">
+      <label for="tailnet_https_port">HTTPS ポート</label>
+      <input id="tailnet_https_port" type="number" min="1" max="65535">
+    </div>
+    <p class="sub">tailnet 内（自分の端末・共有メンバー）だけに公開されます。ほかに公開しているサービスと同じポートは使えません。
+      公開の設定は Tailscale に保存されるので、やめるときはここでオフにしてください。</p>
+  </section>
+
+  <section>
+    <h2>表示・起動</h2>
+    <div class="row">
+      <label for="url">表示先 URL</label>
+      <input id="url" type="text" placeholder="https://nas.xxxx.ts.net">
+    </div>
+    <p class="sub">サーバーを動かさないときに表示するダッシュボード（NAS など）。</p>
+    <div class="row"><label class="switch"><input id="always_on_top" type="checkbox"> 常に最前面に表示</label></div>
+    <div class="row"><label class="switch"><input id="autostart" type="checkbox"> Windows 起動時に開く（トレイに格納した状態で起動）</label></div>
+  </section>
+
+  <section>
+    <h2>API キー（環境変数）</h2>
+    <ul class="keys sub" id="keys"></ul>
+    <p class="sub">Windows の「環境変数を編集」でユーザー環境変数に設定し、アプリを起動し直してください。値はここには表示しません。</p>
+  </section>
+
+  <section>
+    <h2>ログ・ファイル</h2>
+    <div class="row">
+      <button id="log-refresh">ログを更新</button>
+      <button id="open-log">ログを開く</button>
+      <button id="open-folder">設定フォルダを開く</button>
+    </div>
+    <pre id="log">（読み込み中）</pre>
+  </section>
+
+  <div class="actions">
+    <span id="msg" class="msg"></span>
+    <button id="save" class="primary">保存</button>
+  </div>
+</main>
+
+<script>
+  const { invoke } = window.__TAURI__.core;
+  const $ = (id) => document.getElementById(id);
+  let state = null;
+  let tailnet = null;
+  let dirty = false;
+
+  function showMsg(text, ok) {
+    const m = $("msg");
+    m.textContent = text;
+    m.className = "msg " + (ok ? "ok" : "err");
+  }
+
+  function dotClass(srv) {
+    if (srv.running && srv.url) return "ok";
+    if (srv.running) return "warn";
+    return srv.status.startsWith("起動できません") || srv.status.startsWith("異常") ? "need" : "";
+  }
+
+  function renderState() {
+    const s = state.settings;
+    const srv = state.server;
+    $("srv-dot").className = "dot " + dotClass(srv);
+    $("srv-status").textContent = srv.status || "停止中";
+    $("srv-toggle").textContent = srv.running ? "サーバーを止める" : "サーバーを起動";
+    $("srv-restart").disabled = !srv.running;
+    $("srv-open").hidden = !srv.url;
+    if (!dirty) {
+      $("server_config").value = s.server_config;
+      $("server_bind").value = s.server_bind;
+      $("tailnet_https_port").value = s.tailnet_https_port;
+      $("url").value = s.url;
+      $("always_on_top").checked = s.always_on_top;
+    }
+    $("autostart").checked = state.autostart;
+    $("config-info").textContent = "読み込む設定ファイル: " + state.config_path + (state.config_exists ? "" : "（まだありません。起動時に例から作成）");
+    const k = state.keys;
+    $("keys").innerHTML = "";
+    [["GOOGLE_MAPS_API_KEY", "車の所要時間（Google Routes API）", k.google],
+     ["GOOGLE_MAPS_BROWSER_KEY", "渋滞マップ（Maps JavaScript API）", k.browser],
+     ["ODPT_CONSUMER_KEY", "運行情報（公共交通オープンデータ）", k.odpt]].forEach(([name, use, set]) => {
+      const li = document.createElement("li");
+      li.textContent = (set ? "✅ 設定済み　" : "— 未設定　") + name + "（" + use + "）";
+      $("keys").appendChild(li);
+    });
+  }
+
+  function renderTailnet() {
+    const t = tailnet;
+    const ours = t.state === "ours";
+    $("ts-dot").className = "dot " + (ours ? "ok" : t.state === "free" ? "" : "warn");
+    $("ts-status").textContent = ours ? "公開中: " + (t.url || t.message)
+      : t.state === "free" ? "公開していません"
+      : t.message;
+    $("ts-toggle").textContent = ours ? "公開をやめる" : "公開する";
+    $("ts-toggle").disabled = t.state === "error" || t.state === "other";
+    $("ts-open").hidden = !(ours && t.url);
+  }
+
+  async function refresh() {
+    try {
+      state = await invoke("get_state");
+      renderState();
+    } catch (e) { showMsg(String(e), false); }
+  }
+
+  async function refreshTailnet() {
+    try {
+      tailnet = await invoke("get_tailnet");
+      renderTailnet();
+    } catch (e) { showMsg(String(e), false); }
+  }
+
+  async function refreshLog() {
+    try {
+      const text = await invoke("log_tail");
+      $("log").textContent = text || "（ログはまだありません）";
+      $("log").scrollTop = $("log").scrollHeight;
+    } catch (e) { $("log").textContent = String(e); }
+  }
+
+  ["server_config", "server_bind", "tailnet_https_port", "url"].forEach((id) =>
+    $(id).addEventListener("input", () => { dirty = true; showMsg("未保存の変更があります", false); }));
+  $("always_on_top").addEventListener("change", () => { dirty = true; showMsg("未保存の変更があります", false); });
+
+  $("save").addEventListener("click", async () => {
+    $("save").disabled = true;
+    try {
+      const msg = await invoke("save_settings", { input: {
+        url: $("url").value,
+        server_config: $("server_config").value,
+        server_bind: $("server_bind").value,
+        tailnet_https_port: Number($("tailnet_https_port").value),
+        always_on_top: $("always_on_top").checked,
+      }});
+      dirty = false;
+      showMsg(msg, true);
+      await refresh();
+      refreshTailnet();
+    } catch (e) { showMsg(String(e), false); }
+    $("save").disabled = false;
+  });
+
+  $("srv-toggle").addEventListener("click", async () => {
+    try { await invoke("set_run_server", { on: !state.server.running }); } catch (e) { showMsg(String(e), false); }
+    setTimeout(refresh, 300);
+  });
+  $("srv-restart").addEventListener("click", async () => {
+    $("srv-restart").disabled = true;
+    try { await invoke("restart_server"); showMsg("再起動しました", true); } catch (e) { showMsg(String(e), false); }
+    refresh();
+  });
+  $("srv-open").addEventListener("click", () => invoke("open_url", { url: state.server.url }).catch((e) => showMsg(String(e), false)));
+
+  $("ts-toggle").addEventListener("click", async () => {
+    const on = tailnet.state !== "ours";
+    $("ts-toggle").disabled = true;
+    $("ts-status").textContent = on ? "公開しています…" : "公開をやめています…";
+    try {
+      tailnet = await invoke("set_tailnet", { on });
+      showMsg(on ? "tailnet に公開しました" : "公開をやめました", true);
+    } catch (e) {
+      showMsg(String(e), false);
+      tailnet = await invoke("get_tailnet");
+    }
+    renderTailnet();
+  });
+  $("ts-open").addEventListener("click", () => invoke("open_url", { url: tailnet.url }).catch((e) => showMsg(String(e), false)));
+
+  $("pick-config").addEventListener("click", async () => {
+    try {
+      const path = await invoke("pick_config_file");
+      if (path) { $("server_config").value = path; dirty = true; showMsg("「保存」で反映されます", false); }
+    } catch (e) { showMsg(String(e), false); }
+  });
+  $("open-config").addEventListener("click", () => invoke("open_file", { kind: "config" }).catch((e) => showMsg(String(e), false)));
+  $("open-log").addEventListener("click", () => invoke("open_file", { kind: "log" }).catch((e) => showMsg(String(e), false)));
+  $("open-folder").addEventListener("click", () => invoke("open_file", { kind: "folder" }).catch((e) => showMsg(String(e), false)));
+  $("log-refresh").addEventListener("click", refreshLog);
+
+  $("autostart").addEventListener("change", async (ev) => {
+    try { ev.target.checked = await invoke("set_autostart", { on: ev.target.checked }); }
+    catch (e) { showMsg(String(e), false); ev.target.checked = !ev.target.checked; }
+  });
+
+  refresh();
+  refreshTailnet();
+  refreshLog();
+  // サーバーの状態は変わりやすいので 2 秒おきに読み直す（tailnet は重いので 15 秒おき）
+  setInterval(refresh, 2000);
+  setInterval(refreshTailnet, 15000);
+</script>
+</body>
+</html>

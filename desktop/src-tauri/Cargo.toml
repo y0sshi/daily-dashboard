@@ -1,0 +1,33 @@
+[package]
+name = "daily-dashboard-desktop"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+license = "MIT OR Apache-2.0"
+description = "朝ダッシュボードのデスクトップ版（サーバーを内蔵し、タスクトレイから起動・停止できる）"
+publish = false
+
+# サーバー本体（リポジトリ直下の Cargo.toml）とは独立したワークスペースとして扱う
+[workspace]
+# rust-version（1.89）で動くバージョンの依存クレートを選ぶ
+resolver = "3"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+# サーバー本体（リポジトリ直下のライブラリ）
+daily-dashboard = { path = "../.." }
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-autostart = "2"
+tauri-plugin-dialog = "2"
+tauri-plugin-opener = "2"
+tauri-plugin-single-instance = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1", features = ["sync", "time"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
+
+[profile.dev.package."*"]
+opt-level = 3
